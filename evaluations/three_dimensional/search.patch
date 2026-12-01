@@ -1,0 +1,48 @@
+diff --git a/include/Falcons/api/impl/FalconsAlgoInterp.hpp b/include/Falcons/api/impl/FalconsAlgoInterp.hpp
+index 5e29b22..bc282e4 100644
+--- a/include/Falcons/api/impl/FalconsAlgoInterp.hpp
++++ b/include/Falcons/api/impl/FalconsAlgoInterp.hpp
+@@ -425,6 +425,13 @@ size_t Falcons_compress_Interp_lorenzo(Config &conf, T *data, uchar *cmpData, si
+ #endif
+ 
+         if (N >= 3) {
++            const char *rule = std::getenv("FALCONS_SEARCH");
++            double alpha = 1.25, beta = 2.0, margin = 0.0;
++            const bool trial = rule && sscanf(rule, "trial%lfx%lfm%lf", &alpha, &beta, &margin) == 3;
++            if (N == 3 && rule && sscanf(rule, "fixed%lfx%lf", &alpha, &beta) == 2) {
++                conf.interpAlpha = alpha;
++                conf.interpBeta = beta;
++            }
+             double ratios[4];
+             Config tcs[4];
+             for (int i = 0; i < 4; i++) {
+@@ -441,6 +448,29 @@ size_t Falcons_compress_Interp_lorenzo(Config &conf, T *data, uchar *cmpData, si
+                     conf.interpDirection = (i % 2 == 0) ? 0 : reverse;
+                 }
+             }
++            double threshold = 0;
++            if (N == 3 && rule && sscanf(rule, "gate%lf", &threshold) == 1) {
++                if (best_interp_ratio <= threshold) {
++                    conf.interpAlpha = 1.0;
++                    conf.interpBeta = 1.0;
++                } else {
++                    conf.interpAlpha = 1.1;
++                    conf.interpBeta = 1.5;
++                }
++            }
++            if (N == 3 && trial) {
++                auto candidate = conf;
++                candidate.setDims(dims.begin(), dims.end());
++                candidate.interpAlpha = alpha;
++                candidate.interpBeta = beta;
++                double score;
++                interp_compress_test_batch<T, N>(sampled_blocks, &candidate, 1, sampleBlockSize, &score);
++                if (score > best_interp_ratio * (1 + margin)) {
++                    conf.interpAlpha = alpha;
++                    conf.interpBeta = beta;
++                    best_interp_ratio = score;
++                }
++            }
+         }
+         else if (max_t >= 6) {
+             // Keep both alpha/beta groups in one OpenMP task pool.

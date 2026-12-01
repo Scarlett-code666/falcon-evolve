@@ -441,6 +441,14 @@ size_t Falcons_compress_Interp_lorenzo(Config &conf, T *data, uchar *cmpData, si
                     conf.interpDirection = (i % 2 == 0) ? 0 : reverse;
                 }
             }
+            if constexpr (N == 3) {
+                // The sample score already includes both unpredictable values and quantization
+                // indices. Use uniform level bounds for harder-to-compress samples and
+                // tighten coarse levels modestly for easier-to-compress samples.
+                const bool uniform_bounds = best_interp_ratio <= 8.0;
+                conf.interpAlpha = uniform_bounds ? 1.0 : 1.1;
+                conf.interpBeta = uniform_bounds ? 1.0 : 1.5;
+            }
         }
         else if (max_t >= 6) {
             // Keep both alpha/beta groups in one OpenMP task pool.
