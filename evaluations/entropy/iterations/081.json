@@ -1,0 +1,186 @@
+{
+  "iteration": 81,
+  "thresholds": {
+    "rle": 0.95,
+    "split": 0.0,
+    "delta": -0.02
+  },
+  "split": "dev",
+  "measurement": "replay of measured full streams",
+  "case_count": 15,
+  "pointwise_bound": "pass",
+  "reconstruction": "bit-identical to baseline",
+  "byte_ratio": 1.0477302431414615,
+  "encode_ratio": 1.0859478773090612,
+  "decode_ratio": 1.0102267472429407,
+  "worst_case_byte_ratio": 1.4949797692192417,
+  "selection_guardrails": false,
+  "score": 0.035597107805079915,
+  "cases": [
+    {
+      "dataset": "basilisk-turbulence",
+      "field": "u",
+      "alpha": "1e-2",
+      "path": "01",
+      "baseline_bytes": 1237,
+      "bytes": 1272,
+      "encode_ratio": 1.002508970784573,
+      "decode_ratio": 1.2005492651216647,
+      "byte_ratio": 1.0282942603071947
+    },
+    {
+      "dataset": "basilisk-turbulence",
+      "field": "u",
+      "alpha": "1e-3",
+      "path": "01",
+      "baseline_bytes": 2729,
+      "bytes": 2684,
+      "encode_ratio": 1.0202614413630329,
+      "decode_ratio": 1.1826672970827117,
+      "byte_ratio": 0.9835104433858556
+    },
+    {
+      "dataset": "basilisk-turbulence",
+      "field": "u",
+      "alpha": "1e-4",
+      "path": "01",
+      "baseline_bytes": 7469,
+      "bytes": 7469,
+      "encode_ratio": 1.0258064516129033,
+      "decode_ratio": 0.9932067366365633,
+      "byte_ratio": 1.0
+    },
+    {
+      "dataset": "hurricane-isabel",
+      "field": "U",
+      "alpha": "1e-2",
+      "path": "21",
+      "baseline_bytes": 13346,
+      "bytes": 19952,
+      "encode_ratio": 1.399787875155604,
+      "decode_ratio": 1.560290037244889,
+      "byte_ratio": 1.4949797692192417
+    },
+    {
+      "dataset": "hurricane-isabel",
+      "field": "U",
+      "alpha": "1e-3",
+      "path": "21",
+      "baseline_bytes": 89390,
+      "bytes": 90040,
+      "encode_ratio": 0.9827191718714551,
+      "decode_ratio": 0.7234255407962032,
+      "byte_ratio": 1.0072715068799643
+    },
+    {
+      "dataset": "hurricane-isabel",
+      "field": "U",
+      "alpha": "1e-4",
+      "path": "21",
+      "baseline_bytes": 203351,
+      "bytes": 217250,
+      "encode_ratio": 1.0875324934546733,
+      "decode_ratio": 0.7893711284465146,
+      "byte_ratio": 1.0683497991158146
+    },
+    {
+      "dataset": "miranda",
+      "field": "velocityx",
+      "alpha": "1e-2",
+      "path": "01",
+      "baseline_bytes": 3531,
+      "bytes": 3491,
+      "encode_ratio": 1.0115001574717701,
+      "decode_ratio": 1.1839873775909884,
+      "byte_ratio": 0.988671764372699
+    },
+    {
+      "dataset": "miranda",
+      "field": "velocityx",
+      "alpha": "1e-3",
+      "path": "01",
+      "baseline_bytes": 6159,
+      "bytes": 6803,
+      "encode_ratio": 0.994713446858819,
+      "decode_ratio": 1.149429334812635,
+      "byte_ratio": 1.1045624289657412
+    },
+    {
+      "dataset": "miranda",
+      "field": "velocityx",
+      "alpha": "1e-4",
+      "path": "21",
+      "baseline_bytes": 20536,
+      "bytes": 26778,
+      "encode_ratio": 1.4090256935990262,
+      "decode_ratio": 1.5702177311258227,
+      "byte_ratio": 1.3039540319439034
+    },
+    {
+      "dataset": "nyx",
+      "field": "velocity_x",
+      "alpha": "1e-2",
+      "path": "01",
+      "baseline_bytes": 5086,
+      "bytes": 6040,
+      "encode_ratio": 1.0950830782763556,
+      "decode_ratio": 1.292131214494176,
+      "byte_ratio": 1.1875737318128194
+    },
+    {
+      "dataset": "nyx",
+      "field": "velocity_x",
+      "alpha": "1e-3",
+      "path": "20",
+      "baseline_bytes": 56044,
+      "bytes": 56991,
+      "encode_ratio": 1.0693601209152361,
+      "decode_ratio": 0.8327614265936891,
+      "byte_ratio": 1.0168974377274997
+    },
+    {
+      "dataset": "nyx",
+      "field": "velocity_x",
+      "alpha": "1e-4",
+      "path": "20",
+      "baseline_bytes": 206427,
+      "bytes": 213912,
+      "encode_ratio": 1.101296527913535,
+      "decode_ratio": 0.836193279907529,
+      "byte_ratio": 1.0362597915970295
+    },
+    {
+      "dataset": "scale-letkf",
+      "field": "RH",
+      "alpha": "1e-2",
+      "path": "21",
+      "baseline_bytes": 30536,
+      "bytes": 33795,
+      "encode_ratio": 1.248156041366671,
+      "decode_ratio": 1.1044211304026597,
+      "byte_ratio": 1.1067264867697144
+    },
+    {
+      "dataset": "scale-letkf",
+      "field": "RH",
+      "alpha": "1e-3",
+      "path": "20",
+      "baseline_bytes": 141253,
+      "bytes": 152779,
+      "encode_ratio": 0.9882433706678327,
+      "decode_ratio": 0.6668788971367975,
+      "byte_ratio": 1.0815982669394633
+    },
+    {
+      "dataset": "scale-letkf",
+      "field": "RH",
+      "alpha": "1e-4",
+      "path": "20",
+      "baseline_bytes": 335339,
+      "bytes": 336751,
+      "encode_ratio": 0.9730713245997089,
+      "decode_ratio": 0.6546595419847329,
+      "byte_ratio": 1.004210664432112
+    }
+  ]
+}
