@@ -1,0 +1,20 @@
+{
+  "distinct_decisions": 22,
+  "iteration": 1,
+  "metrics": {
+    "baseline_bytes": 1122433,
+    "baseline_decode_ms": 25.923126,
+    "baseline_encode_ms": 37.213541000000006,
+    "bytes": 1117138,
+    "cases": 15,
+    "decode_ms": 26.69458299999999,
+    "encode_ms_estimate": 42.483003,
+    "selected_extra": 5,
+    "worst_case_extra_bytes": 0.08375933936295721
+  },
+  "policy": {
+    "feature": "mean",
+    "min_sample_saving": 0.0,
+    "shortlist": 1
+  }
+}
