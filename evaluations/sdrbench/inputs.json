@@ -1,0 +1,277 @@
+[
+  {
+    "split": "dev",
+    "dataset": "miranda",
+    "field": "velocityx",
+    "dtype": "f64",
+    "revision": "47962eb778484d5bce79c85df3dc13b207d5de7f",
+    "source_path": "256x384x384/velocityx.d64",
+    "source_shape": [
+      256,
+      384,
+      384
+    ],
+    "source_sha256": "a33607c82c1f25f7c79c4d30e2d6167e9de6269c397cb9f3568577a61da7e696",
+    "start": [
+      66,
+      114,
+      146
+    ],
+    "shape": [
+      32,
+      112,
+      128
+    ],
+    "large_planes": 0,
+    "url": "https://huggingface.co/datasets/sdrbench/miranda/resolve/47962eb778484d5bce79c85df3dc13b207d5de7f/256x384x384/velocityx.d64",
+    "small_sha256": "bad4b3663cb14074b99c1c443255542240c8ab014be0dbcbb6137492b0939e1e"
+  },
+  {
+    "split": "dev",
+    "dataset": "hurricane-isabel",
+    "field": "U",
+    "dtype": "f32",
+    "revision": "147f5278fe9122ee5eff5be467007fcb9e4389dd",
+    "source_path": "100x500x500/Uf48.bin.f32",
+    "source_shape": [
+      100,
+      500,
+      500
+    ],
+    "source_sha256": "d60dc2722819be5fb40afd115185de6aeca8b49281129a03dd50f26755285b37",
+    "start": [
+      17,
+      187,
+      201
+    ],
+    "shape": [
+      48,
+      96,
+      96
+    ],
+    "large_planes": 0,
+    "url": "https://huggingface.co/datasets/sdrbench/hurricane-isabel/resolve/147f5278fe9122ee5eff5be467007fcb9e4389dd/100x500x500/Uf48.bin.f32",
+    "small_sha256": "11556809cb382cff66ee98730bf92883733586dcb5926c914f08e46bd8a20178"
+  },
+  {
+    "split": "dev",
+    "dataset": "nyx",
+    "field": "velocity_x",
+    "dtype": "f32",
+    "revision": "39c39bf418c7928fbf7f1ac99eca4ae2dfbec7f7",
+    "source_path": "512x512x512/velocity_x.f32",
+    "source_shape": [
+      512,
+      512,
+      512
+    ],
+    "source_sha256": "8796f3bbb05f4b203799f8daba6f5c05258efb769179dcc2b231d2f058fde86b",
+    "start": [
+      74,
+      190,
+      267
+    ],
+    "shape": [
+      40,
+      104,
+      112
+    ],
+    "large_planes": 0,
+    "url": "https://huggingface.co/datasets/sdrbench/nyx/resolve/39c39bf418c7928fbf7f1ac99eca4ae2dfbec7f7/512x512x512/velocity_x.f32",
+    "small_sha256": "336582589ed80125a820dd971e7fbd0db9e4d81871e96a482d90897a809d90f4"
+  },
+  {
+    "split": "dev",
+    "dataset": "scale-letkf",
+    "field": "RH",
+    "dtype": "f32",
+    "revision": "9973bb5125ca4894e251731300f1f16233e4861f",
+    "source_path": "98x1200x1200/RH-98x1200x1200.f32",
+    "source_shape": [
+      98,
+      1200,
+      1200
+    ],
+    "source_sha256": "b4bb2e2b1a59c4f9addc9beff7a53819f99db1ebd04af3522ff0639afe6d3d3a",
+    "start": [
+      21,
+      499,
+      521
+    ],
+    "shape": [
+      8,
+      224,
+      256
+    ],
+    "large_planes": 0,
+    "url": "https://huggingface.co/datasets/sdrbench/scale-letkf/resolve/9973bb5125ca4894e251731300f1f16233e4861f/98x1200x1200/RH-98x1200x1200.f32",
+    "small_sha256": "37d2f025b5cde07d1341c34dadbadce47182abbf3dea515e95609d41b7be05f3"
+  },
+  {
+    "split": "dev",
+    "dataset": "basilisk-turbulence",
+    "field": "u",
+    "dtype": "f32",
+    "revision": "8fce886decb12b9b15b283203260129c6fe22910",
+    "source_path": "basilisk/u_1024x1024x1501Re10k.f32",
+    "source_shape": [
+      1501,
+      1024,
+      1024
+    ],
+    "source_sha256": "052412b665a336707c6ea22cfae8a6ff00dddefa01400f37b9d2fd1a97b36e07",
+    "start": [
+      331,
+      431,
+      505
+    ],
+    "shape": [
+      10,
+      200,
+      224
+    ],
+    "large_planes": 0,
+    "url": "https://huggingface.co/datasets/sdrbench/basilisk-turbulence/resolve/8fce886decb12b9b15b283203260129c6fe22910/basilisk/u_1024x1024x1501Re10k.f32",
+    "small_sha256": "bb5948cbf548e8e0b7dc74be489b2bdb0fb62ed5590a8273c7e2a4aece15837a"
+  },
+  {
+    "split": "holdout",
+    "dataset": "miranda",
+    "field": "density",
+    "dtype": "f64",
+    "revision": "47962eb778484d5bce79c85df3dc13b207d5de7f",
+    "source_path": "256x384x384/density.d64",
+    "source_shape": [
+      256,
+      384,
+      384
+    ],
+    "source_sha256": "efa4b4120f8dd63734b026538e1cc6ea4fadc7fc2d7b8d14ae1ba81629eb6237",
+    "start": [
+      144,
+      166,
+      176
+    ],
+    "shape": [
+      48,
+      96,
+      96
+    ],
+    "large_planes": 24,
+    "url": "https://huggingface.co/datasets/sdrbench/miranda/resolve/47962eb778484d5bce79c85df3dc13b207d5de7f/256x384x384/density.d64",
+    "small_sha256": "39a67c221cc168969a6dec508ba50fefee03ca341712866e8e597a11a2a9e95d",
+    "large_sha256": "95d93f0aea96abcc8069a8a4abebe017d352fedcdf4f98ad1426c8b7123d7b01"
+  },
+  {
+    "split": "holdout",
+    "dataset": "hurricane-isabel",
+    "field": "P",
+    "dtype": "f32",
+    "revision": "147f5278fe9122ee5eff5be467007fcb9e4389dd",
+    "source_path": "100x500x500/Pf48.bin.f32",
+    "source_shape": [
+      100,
+      500,
+      500
+    ],
+    "source_sha256": "aeab396bf9c565544880ddeb665a4d98f9aeb65619a869adfea3936b46c2aff3",
+    "start": [
+      37,
+      241,
+      268
+    ],
+    "shape": [
+      48,
+      96,
+      96
+    ],
+    "large_planes": 24,
+    "url": "https://huggingface.co/datasets/sdrbench/hurricane-isabel/resolve/147f5278fe9122ee5eff5be467007fcb9e4389dd/100x500x500/Pf48.bin.f32",
+    "small_sha256": "d52d1fc75f42775d658e080fa2a709bda51e099c009d09da2d4c28e30b50480c",
+    "large_sha256": "02015988ddca375870710ce9bc48b307d76d66db9ffa992330ec775983eda5b0"
+  },
+  {
+    "split": "holdout",
+    "dataset": "nyx",
+    "field": "baryon_density",
+    "dtype": "f32",
+    "revision": "39c39bf418c7928fbf7f1ac99eca4ae2dfbec7f7",
+    "source_path": "512x512x512/baryon_density.f32",
+    "source_shape": [
+      512,
+      512,
+      512
+    ],
+    "source_sha256": "352856560d319c207622662484d358bce2198282de4a50c7d5963b97a4f2986d",
+    "start": [
+      264,
+      211,
+      189
+    ],
+    "shape": [
+      48,
+      96,
+      96
+    ],
+    "large_planes": 24,
+    "url": "https://huggingface.co/datasets/sdrbench/nyx/resolve/39c39bf418c7928fbf7f1ac99eca4ae2dfbec7f7/512x512x512/baryon_density.f32",
+    "small_sha256": "794a7dcb518d20ca294f539122c8756c7bd7e03cdf001dd0488721ce3ecc6244",
+    "large_sha256": "43702124e6aa832f74b402a6c3e3e512da3ddca98fa4025275ddf11bfa42c4aa"
+  },
+  {
+    "split": "holdout",
+    "dataset": "scale-letkf",
+    "field": "V",
+    "dtype": "f32",
+    "revision": "9973bb5125ca4894e251731300f1f16233e4861f",
+    "source_path": "98x1200x1200/V-98x1200x1200.f32",
+    "source_shape": [
+      98,
+      1200,
+      1200
+    ],
+    "source_sha256": "476c8de794ae30791b2f7f1e33813ad59666c56ad1e8adeae18f9b0616c352ab",
+    "start": [
+      49,
+      603,
+      676
+    ],
+    "shape": [
+      8,
+      224,
+      256
+    ],
+    "large_planes": 6,
+    "url": "https://huggingface.co/datasets/sdrbench/scale-letkf/resolve/9973bb5125ca4894e251731300f1f16233e4861f/98x1200x1200/V-98x1200x1200.f32",
+    "small_sha256": "d4a73cb27faf3535ed4abf768b4cfdf61410e96a82a3cc7d0bdce56f9fc319d0",
+    "large_sha256": "92184ad35952c574f8e08d43c31e8f1c33dccfdd31f3dc41cf831a57620553b5"
+  },
+  {
+    "split": "holdout",
+    "dataset": "basilisk-turbulence",
+    "field": "v",
+    "dtype": "f32",
+    "revision": "8fce886decb12b9b15b283203260129c6fe22910",
+    "source_path": "basilisk/v_1024x1024x1501Re10k.f32",
+    "source_shape": [
+      1501,
+      1024,
+      1024
+    ],
+    "source_sha256": "1699cd12f48bb167141ddd11cf2819bb581f0562426264f106ac4745de4248ad",
+    "start": [
+      812,
+      292,
+      293
+    ],
+    "shape": [
+      10,
+      200,
+      224
+    ],
+    "large_planes": 8,
+    "url": "https://huggingface.co/datasets/sdrbench/basilisk-turbulence/resolve/8fce886decb12b9b15b283203260129c6fe22910/basilisk/v_1024x1024x1501Re10k.f32",
+    "small_sha256": "606f8c2b70639bdf744469a3eb56d00c6e1356a32f1785cbf3294b54ce9991c0",
+    "large_sha256": "7cc70c8b3c54f9a0f1c433671ab1950e22036f8394620e0eff4d398bdacde62f"
+  }
+]
