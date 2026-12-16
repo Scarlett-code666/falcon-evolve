@@ -17,12 +17,16 @@
 #include <memory>
 #include <new>
 #include <stdexcept>
+#include <tuple>
 #include <utility>
 #include <vector>
 #ifdef _OPENMP
 #include <omp.h>
 #endif
 #include "Falcons/compressor/Compressor.hpp"
+#if defined(_OPENMP) && defined(FALCONS_OMP_EVALUATION)
+#include "Falcons/compressor/OpenMPEvaluation.hpp"
+#endif
 #include "Falcons/decomposition/Decomposition.hpp"
 #include "Falcons/def.hpp"
 #include "Falcons/encoder/Encoder.hpp"
@@ -67,7 +71,9 @@ class FalconsGenericCompressor_OMP : public concepts::CompressorInterface<T> {
 #ifdef Falcons_PRINT_TIMINGS
         Timer timer(true);
 #endif
-        auto [local_quant_inds, local_quant_index] = decomposition.compress(conf, data);
+        const auto quantized = decomposition.compress(conf, data);
+        auto *local_quant_inds = std::get<0>(quantized);
+        auto *local_quant_index = std::get<1>(quantized);
 #ifdef Falcons_PRINT_TIMINGS
         timer.stop("cmp interp");
         timer.start();
@@ -113,40 +119,68 @@ class FalconsGenericCompressor_OMP : public concepts::CompressorInterface<T> {
             blocks[tid] = std::move(block);
         };
 
-        if (nthreads == 1) {
-            compress_block(0, encoder);
-        } else {
-            #ifdef _OPENMP
-            #pragma omp parallel for num_threads(nthreads)
-            #endif
-            for (int tid = 0; tid < nthreads; ++tid) {
-                Encoder cur_encoder;
-                compress_block(tid, cur_encoder);
-            }
-        }
-
         std::vector<size_t> offsets(nthreads);
         size_t payload_size = 0;
-        for (int tid = 0; tid < nthreads; ++tid) {
-            offsets[tid] = payload_size;
-            payload_size = buffer_bounds::add(payload_size, block_sizes[tid]);
-        }
-        const size_t total_size = buffer_bounds::add(header_size, payload_size);
-        if (total_size > cmpCap) throw std::length_error(Falcons_ERROR_COMP_BUFFER_NOT_LARGE_ENOUGH);
         uchar *cmpDataPos = cmpData;
-        write<int>(nthreads, cmpDataPos);
-        for (size_t offset : offsets) write<size_t>(offset, cmpDataPos);
-        if (nthreads == 1) {
-            write(blocks[0].get(), block_sizes[0], cmpDataPos);
-        } else {
-            #ifdef _OPENMP
-            #pragma omp parallel for num_threads(nthreads)
-            #endif
+        auto prepare_copy = [&] {
             for (int tid = 0; tid < nthreads; ++tid) {
-                std::memcpy(cmpDataPos + offsets[tid], blocks[tid].get(), block_sizes[tid]);
+                offsets[tid] = payload_size;
+                payload_size = buffer_bounds::add(payload_size, block_sizes[tid]);
             }
-            cmpDataPos += payload_size;
+            if (buffer_bounds::add(header_size, payload_size) > cmpCap)
+                throw std::length_error(Falcons_ERROR_COMP_BUFFER_NOT_LARGE_ENOUGH);
+            write<int>(nthreads, cmpDataPos);
+            for (size_t offset : offsets) write<size_t>(offset, cmpDataPos);
+        };
+        auto copy_block = [&](int tid) {
+            std::memcpy(cmpDataPos + offsets[tid], blocks[tid].get(), block_sizes[tid]);
+        };
+        auto encode_block = [&](int tid) {
+            Encoder cur_encoder;
+            compress_block(tid, cur_encoder);
+        };
+
+#if defined(_OPENMP) && defined(FALCONS_OMP_EVALUATION)
+        if (nthreads > 1 && omp_evaluation::plans.encode != omp_evaluation::Encode::baseline) {
+            auto copy_range = [&](int tid) {
+                const size_t bytes_per_worker = payload_size / nthreads;
+                const size_t extra = payload_size % nthreads;
+                size_t start = tid * bytes_per_worker + std::min<size_t>(tid, extra);
+                const size_t end = start + bytes_per_worker + (static_cast<size_t>(tid) < extra);
+                if (start == end) return;
+                size_t block = std::upper_bound(offsets.begin(), offsets.end(), start) - offsets.begin() - 1;
+                while (start < end) {
+                    const size_t amount = std::min(end - start, offsets[block] + block_sizes[block] - start);
+                    std::memcpy(cmpDataPos + start, blocks[block].get() + (start - offsets[block]), amount);
+                    start += amount;
+                    ++block;
+                }
+            };
+            omp_evaluation::encode(omp_evaluation::plans.encode, nthreads,
+                                   encode_block, prepare_copy, copy_block, copy_range);
+        } else
+#endif
+        {
+            if (nthreads == 1) {
+                compress_block(0, encoder);
+            } else {
+                #ifdef _OPENMP
+                #pragma omp parallel for num_threads(nthreads)
+                #endif
+                for (int tid = 0; tid < nthreads; ++tid) encode_block(tid);
+            }
+
+            prepare_copy();
+            if (nthreads == 1) {
+                copy_block(0);
+            } else {
+                #ifdef _OPENMP
+                #pragma omp parallel for num_threads(nthreads)
+                #endif
+                for (int tid = 0; tid < nthreads; ++tid) copy_block(tid);
+            }
         }
+        cmpDataPos += payload_size;
 #ifdef Falcons_PRINT_TIMINGS
         timer.stop("cmp all lossless");
 #endif
@@ -200,18 +234,11 @@ class FalconsGenericCompressor_OMP : public concepts::CompressorInterface<T> {
             buffers[tid].reset(buffer);
             positions[tid] = buffer;
         };
-        #ifdef _OPENMP
-        #pragma omp parallel for num_threads(compression_thread_num)
-        #endif
-        for (int tid = 0; tid < compression_thread_num; ++tid) {
-            try { decompress_block(tid); }
-            catch (...) { errors[tid] = std::current_exception(); }
-        }
-        for (const auto &error : errors) if (error) std::rethrow_exception(error);
-
-        const int last = compression_thread_num - 1;
-        decomposition.load2(positions[last], remaining[last]);
-        decomposition.init_local_unpred(compression_thread_num);
+        auto read_metadata = [&] {
+            const int last = compression_thread_num - 1;
+            decomposition.load2(positions[last], remaining[last]);
+            decomposition.init_local_unpred(compression_thread_num);
+        };
         std::vector<std::unique_ptr<int16_t[]>> owned_quant_inds(compression_thread_num);
         std::vector<int16_t *> local_quant_inds(compression_thread_num, nullptr);
         auto decode_block = [&](int tid, Encoder &cur_encoder) {
@@ -235,21 +262,39 @@ class FalconsGenericCompressor_OMP : public concepts::CompressorInterface<T> {
             cur_encoder.postprocess_decode();
             buffers[tid].reset();
         };
-        if (compression_thread_num == 1) {
-            decode_block(0, encoder);
-        } else {
+        auto decode_one = [&](int tid) {
+            Encoder cur_encoder;
+            decode_block(tid, cur_encoder);
+        };
+
+#if defined(_OPENMP) && defined(FALCONS_OMP_EVALUATION)
+        if (compression_thread_num > 1 && omp_evaluation::plans.decode != omp_evaluation::Decode::baseline) {
+            omp_evaluation::decode(omp_evaluation::plans.decode, compression_thread_num, errors,
+                                   decompress_block, read_metadata, decode_one);
+        } else
+#endif
+        {
             #ifdef _OPENMP
             #pragma omp parallel for num_threads(compression_thread_num)
             #endif
             for (int tid = 0; tid < compression_thread_num; ++tid) {
-                try {
-                    Encoder cur_encoder;
-                    decode_block(tid, cur_encoder);
-                } catch (...) {
-                    errors[tid] = std::current_exception();
-                }
+                try { decompress_block(tid); }
+                catch (...) { errors[tid] = std::current_exception(); }
             }
             for (const auto &error : errors) if (error) std::rethrow_exception(error);
+            read_metadata();
+            if (compression_thread_num == 1) {
+                decode_block(0, encoder);
+            } else {
+                #ifdef _OPENMP
+                #pragma omp parallel for num_threads(compression_thread_num)
+                #endif
+                for (int tid = 0; tid < compression_thread_num; ++tid) {
+                    try { decode_one(tid); }
+                    catch (...) { errors[tid] = std::current_exception(); }
+                }
+                for (const auto &error : errors) if (error) std::rethrow_exception(error);
+            }
         }
 
 #ifdef Falcons_PRINT_TIMINGS
