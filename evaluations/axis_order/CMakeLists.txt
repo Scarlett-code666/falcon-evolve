@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.18)
+project(FalconsAxisOrder LANGUAGES C CXX)
+
+add_subdirectory(../three_dimensional support)
+add_executable(axis_order axis_order.cpp)
+target_compile_features(axis_order PRIVATE cxx_std_17)
+target_compile_options(axis_order PRIVATE -ffp-contract=off)
+target_compile_definitions(axis_order PRIVATE Falcons_DEBUG_TIMINGS=0 Falcons_USE_SKA_HASH=1)
+get_target_property(FALCONS_INCLUDES evaluate INCLUDE_DIRECTORIES)
+get_target_property(FALCONS_LIBRARIES evaluate LINK_LIBRARIES)
+target_include_directories(axis_order PRIVATE ${FALCONS_INCLUDES})
+target_link_libraries(axis_order PRIVATE ${FALCONS_LIBRARIES})
