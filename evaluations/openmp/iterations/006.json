@@ -1,0 +1,619 @@
+{
+  "parameters": {
+    "threads": 6,
+    "encode": "balanced_copy",
+    "decode": "shared_team",
+    "repeats": 2,
+    "algorithm": "fixed",
+    "initial_order": "baseline-first"
+  },
+  "cases": [
+    {
+      "dataset": "miranda",
+      "field": "velocityx",
+      "dtype": "f64",
+      "shape": [
+        32,
+        112,
+        128
+      ],
+      "relative_error": 0.01,
+      "valid": true,
+      "input_bytes": 3670016,
+      "stream_bytes": 2406,
+      "absolute_error_bound": 0.015927580811403316,
+      "max_absolute_error": 0.015921526586603067,
+      "rmse": 0.0037613104992518906,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.001531125,
+            0.001128917
+          ],
+          [
+            0.001394209,
+            0.001122208
+          ]
+        ],
+        "candidate": [
+          [
+            0.001914459,
+            0.001764708
+          ],
+          [
+            0.001435917,
+            0.001216375
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "miranda",
+      "field": "velocityx",
+      "dtype": "f64",
+      "shape": [
+        32,
+        112,
+        128
+      ],
+      "relative_error": 0.001,
+      "valid": true,
+      "input_bytes": 3670016,
+      "stream_bytes": 6573,
+      "absolute_error_bound": 0.0015927580811403318,
+      "max_absolute_error": 0.001592298162802916,
+      "rmse": 0.00044257849383056173,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.001317333,
+            0.001147875
+          ],
+          [
+            0.002024333,
+            0.001953125
+          ]
+        ],
+        "candidate": [
+          [
+            0.001597583,
+            0.001727459
+          ],
+          [
+            0.00156925,
+            0.001240417
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "miranda",
+      "field": "velocityx",
+      "dtype": "f64",
+      "shape": [
+        32,
+        112,
+        128
+      ],
+      "relative_error": 0.0001,
+      "valid": true,
+      "input_bytes": 3670016,
+      "stream_bytes": 20905,
+      "absolute_error_bound": 0.00015927580811403316,
+      "max_absolute_error": 0.00015926802063478962,
+      "rmse": 5.324883031909464e-05,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.0017885,
+            0.001513917
+          ],
+          [
+            0.001990541,
+            0.001333209
+          ]
+        ],
+        "candidate": [
+          [
+            0.001783416,
+            0.001599167
+          ],
+          [
+            0.001642375,
+            0.001568416
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "hurricane-isabel",
+      "field": "U",
+      "dtype": "f32",
+      "shape": [
+        48,
+        96,
+        96
+      ],
+      "relative_error": 0.01,
+      "valid": true,
+      "input_bytes": 1769472,
+      "stream_bytes": 13035,
+      "absolute_error_bound": 0.2393734073638916,
+      "max_absolute_error": 0.2393636703491211,
+      "rmse": 0.09090563033788589,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.001765208,
+            0.001428333
+          ],
+          [
+            0.001592417,
+            0.001560541
+          ]
+        ],
+        "candidate": [
+          [
+            0.001432708,
+            0.001170375
+          ],
+          [
+            0.001525917,
+            0.001423375
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "hurricane-isabel",
+      "field": "U",
+      "dtype": "f32",
+      "shape": [
+        48,
+        96,
+        96
+      ],
+      "relative_error": 0.001,
+      "valid": true,
+      "input_bytes": 1769472,
+      "stream_bytes": 96383,
+      "absolute_error_bound": 0.02393734073638916,
+      "max_absolute_error": 0.02393728494644165,
+      "rmse": 0.012628401207930268,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.001798917,
+            0.001668375
+          ],
+          [
+            0.00181325,
+            0.001631083
+          ]
+        ],
+        "candidate": [
+          [
+            0.001816708,
+            0.001895417
+          ],
+          [
+            0.001755875,
+            0.001821792
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "hurricane-isabel",
+      "field": "U",
+      "dtype": "f32",
+      "shape": [
+        48,
+        96,
+        96
+      ],
+      "relative_error": 0.0001,
+      "valid": true,
+      "input_bytes": 1769472,
+      "stream_bytes": 273374,
+      "absolute_error_bound": 0.002393734073638916,
+      "max_absolute_error": 0.0023937299847602844,
+      "rmse": 0.0013479460470889899,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.002394708,
+            0.002438833
+          ],
+          [
+            0.002562417,
+            0.00215575
+          ]
+        ],
+        "candidate": [
+          [
+            0.002623125,
+            0.002232875
+          ],
+          [
+            0.002580083,
+            0.002246792
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "nyx",
+      "field": "velocity_x",
+      "dtype": "f32",
+      "shape": [
+        40,
+        104,
+        112
+      ],
+      "relative_error": 0.01,
+      "valid": true,
+      "input_bytes": 1863680,
+      "stream_bytes": 5797,
+      "absolute_error_bound": 182991.68375,
+      "max_absolute_error": 182983.0,
+      "rmse": 57925.32842634641,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.001307833,
+            0.001035417
+          ],
+          [
+            0.001557125,
+            0.0011645
+          ]
+        ],
+        "candidate": [
+          [
+            0.001371792,
+            0.001079416
+          ],
+          [
+            0.00122425,
+            0.001402917
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "nyx",
+      "field": "velocity_x",
+      "dtype": "f32",
+      "shape": [
+        40,
+        104,
+        112
+      ],
+      "relative_error": 0.001,
+      "valid": true,
+      "input_bytes": 1863680,
+      "stream_bytes": 56743,
+      "absolute_error_bound": 18299.168375,
+      "max_absolute_error": 18299.0,
+      "rmse": 8748.730423283549,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.001729625,
+            0.001580625
+          ],
+          [
+            0.001531625,
+            0.00141725
+          ]
+        ],
+        "candidate": [
+          [
+            0.001957125,
+            0.001833916
+          ],
+          [
+            0.001860208,
+            0.001411959
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "nyx",
+      "field": "velocity_x",
+      "dtype": "f32",
+      "shape": [
+        40,
+        104,
+        112
+      ],
+      "relative_error": 0.0001,
+      "valid": true,
+      "input_bytes": 1863680,
+      "stream_bytes": 221052,
+      "absolute_error_bound": 1829.9168375000002,
+      "max_absolute_error": 1829.75,
+      "rmse": 1029.0338442630534,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.002243042,
+            0.002269542
+          ],
+          [
+            0.00200825,
+            0.002522375
+          ]
+        ],
+        "candidate": [
+          [
+            0.002345333,
+            0.001861583
+          ],
+          [
+            0.002385083,
+            0.002304792
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "scale-letkf",
+      "field": "RH",
+      "dtype": "f32",
+      "shape": [
+        8,
+        224,
+        256
+      ],
+      "relative_error": 0.01,
+      "valid": true,
+      "input_bytes": 1835008,
+      "stream_bytes": 31172,
+      "absolute_error_bound": 1.1684175491333009,
+      "max_absolute_error": 1.1684112548828125,
+      "rmse": 0.5114394650567196,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.0015655,
+            0.001323875
+          ],
+          [
+            0.001453083,
+            0.001348917
+          ]
+        ],
+        "candidate": [
+          [
+            0.001443292,
+            0.001340625
+          ],
+          [
+            0.001496667,
+            0.001278666
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "scale-letkf",
+      "field": "RH",
+      "dtype": "f32",
+      "shape": [
+        8,
+        224,
+        256
+      ],
+      "relative_error": 0.001,
+      "valid": true,
+      "input_bytes": 1835008,
+      "stream_bytes": 158539,
+      "absolute_error_bound": 0.11684175491333008,
+      "max_absolute_error": 0.11684036254882812,
+      "rmse": 0.06353807182674488,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.002128625,
+            0.001894584
+          ],
+          [
+            0.001976708,
+            0.002002792
+          ]
+        ],
+        "candidate": [
+          [
+            0.002275625,
+            0.002184
+          ],
+          [
+            0.002344291,
+            0.002221167
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "scale-letkf",
+      "field": "RH",
+      "dtype": "f32",
+      "shape": [
+        8,
+        224,
+        256
+      ],
+      "relative_error": 0.0001,
+      "valid": true,
+      "input_bytes": 1835008,
+      "stream_bytes": 348897,
+      "absolute_error_bound": 0.011684175491333009,
+      "max_absolute_error": 0.01168060302734375,
+      "rmse": 0.006584879559454295,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.002542916,
+            0.0024415
+          ],
+          [
+            0.002365334,
+            0.001921166
+          ]
+        ],
+        "candidate": [
+          [
+            0.002222709,
+            0.002539041
+          ],
+          [
+            0.002248292,
+            0.002030875
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "basilisk-turbulence",
+      "field": "u",
+      "dtype": "f32",
+      "shape": [
+        10,
+        200,
+        224
+      ],
+      "relative_error": 0.01,
+      "valid": true,
+      "input_bytes": 1792000,
+      "stream_bytes": 1502,
+      "absolute_error_bound": 0.0008092932030558586,
+      "max_absolute_error": 0.0008092494681477547,
+      "rmse": 0.0001734165493045082,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.001216959,
+            0.000795916
+          ],
+          [
+            0.001002833,
+            0.00087325
+          ]
+        ],
+        "candidate": [
+          [
+            0.000905917,
+            0.000936125
+          ],
+          [
+            0.00110675,
+            0.001109208
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "basilisk-turbulence",
+      "field": "u",
+      "dtype": "f32",
+      "shape": [
+        10,
+        200,
+        224
+      ],
+      "relative_error": 0.001,
+      "valid": true,
+      "input_bytes": 1792000,
+      "stream_bytes": 3430,
+      "absolute_error_bound": 8.092932030558586e-05,
+      "max_absolute_error": 8.090585470199585e-05,
+      "rmse": 2.0614721265790453e-05,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.001076625,
+            0.00102175
+          ],
+          [
+            0.001356959,
+            0.000981958
+          ]
+        ],
+        "candidate": [
+          [
+            0.001202084,
+            0.000992625
+          ],
+          [
+            0.001199708,
+            0.001417333
+          ]
+        ]
+      }
+    },
+    {
+      "dataset": "basilisk-turbulence",
+      "field": "u",
+      "dtype": "f32",
+      "shape": [
+        10,
+        200,
+        224
+      ],
+      "relative_error": 0.0001,
+      "valid": true,
+      "input_bytes": 1792000,
+      "stream_bytes": 8959,
+      "absolute_error_bound": 8.092932030558586e-06,
+      "max_absolute_error": 8.092261850833893e-06,
+      "rmse": 2.4438276593299175e-06,
+      "stream_threads": 6,
+      "seconds": {
+        "baseline": [
+          [
+            0.001104208,
+            0.001065333
+          ],
+          [
+            0.001202375,
+            0.001041375
+          ]
+        ],
+        "candidate": [
+          [
+            0.001137958,
+            0.001094792
+          ],
+          [
+            0.001345292,
+            0.001086208
+          ]
+        ]
+      }
+    }
+  ],
+  "valid": true,
+  "summary": {
+    "encode_time_ratio": 1.0086933340097535,
+    "decode_time_ratio": 1.0715108755934437,
+    "round_trip_time_ratio": 1.035109173894703
+  },
+  "iteration": 6
+}
