@@ -55,6 +55,29 @@ size_t FSE_buildDTable(FSE_DTable *dt, const short *normalizedCounter, unsigned 
 
 namespace Falcons {
 
+#ifdef Falcons_ENTROPY_EXPERIMENT
+// Experiment controls are thread-local and applied only to the final serial stream.
+struct EntropyExperiment {
+    int force_method = -1;
+    bool force_delta = false;
+    bool policy = false;
+    double rle_threshold = 0.80;
+    double split_threshold = 0.50;
+    double delta_threshold = 0.005;
+
+    size_t count = 0;
+    bool tans_eligible = false;
+    double zero_fraction = 0;
+    double delta_zero_fraction = 0;
+    double escape_fraction = 0;
+    double delta_escape_fraction = 0;
+    unsigned method_used = 0;
+    bool delta_used = false;
+};
+inline thread_local EntropyExperiment *active_entropy_experiment = nullptr;
+#endif
+
+
 template <class T>
 class RleFseEncoder : public concepts::EncoderInterface<T> {
     static_assert(sizeof(T) == 2, "RleFseEncoder expects 16-bit quant codes");
@@ -67,6 +90,9 @@ class RleFseEncoder : public concepts::EncoderInterface<T> {
     bool use_delta_ = false;                     // forward-diff delta (decided by dzeros)
     bool scan_simd_ = true;                      // SIMD in scan_run (decided by p0>=0.85)
     size_t decode_remaining_ = 0;
+#ifdef Falcons_ENTROPY_EXPERIMENT
+    EntropyExperiment *experiment_ = nullptr;
+#endif
 
     // void derive(const T *bins, size_t num_bin, int stateNum) {
     //     (void)stateNum;
@@ -1401,6 +1427,10 @@ class RleFseEncoder : public concepts::EncoderInterface<T> {
     //     (void)frequencyList;               // no histogram needed (mode = radius, known a priori)
     //     derive(bins, num_bin, stateNum);
     // }
+#ifdef Falcons_ENTROPY_EXPERIMENT
+    void enable_entropy_experiment() { experiment_ = active_entropy_experiment; }
+#endif
+
     void preprocess_encode(const T *bins, size_t num_bin, int stateNum) {
         // static const bool fse_ok = o1_fse_selftest();   // link self-test (tableLog vs linked FSE); uncomment to re-arm
         // (void)fse_ok;
@@ -1421,6 +1451,9 @@ class RleFseEncoder : public concepts::EncoderInterface<T> {
         if (!step) step = 1;
         size_t z = 0, zd = 0, cnt = 0, cntd = 0;
         size_t raw_escapes = 0;
+#ifdef Falcons_ENTROPY_EXPERIMENT
+        size_t delta_escapes = 0;
+#endif
         for (size_t w = 0; w < NW; w++) {
             size_t off = w * step; 
             if (off + WL > num_bin) 
@@ -1431,6 +1464,12 @@ class RleFseEncoder : public concepts::EncoderInterface<T> {
                 const uint16_t raw_bits = static_cast<uint16_t>(x);
                 const int raw = raw_bits < 32768 ? int(raw_bits) : int(raw_bits) - 65536;
                 raw_escapes += raw < -127 || raw > 127;
+#ifdef Falcons_ENTROPY_EXPERIMENT
+                if (experiment_ && t > 0) {
+                    const uint16_t delta = static_cast<uint16_t>(raw_bits - static_cast<uint16_t>(prev));
+                    delta_escapes += delta > 127 && delta < 65409;
+                }
+#endif
                 if (x == mode) 
                     z++;
                 if (t > 0 && x == prev) 
@@ -1448,11 +1487,45 @@ class RleFseEncoder : public concepts::EncoderInterface<T> {
         // once that table is a small fraction (<=~10%) of the stream; for smaller inputs the
         // table-free RLE+FSE path (method 0) is both smaller AND can't overflow the compress
         // buffer (which is sized from the input), so fall back to it.
-        if (num_bin < static_cast<size_t>(20) * O1_NCTX * O1T_NSYM) method_ = 0;
+        const bool tans_eligible = num_bin >= static_cast<size_t>(20) * O1_NCTX * O1T_NSYM;
+        if (!tans_eligible) method_ = 0;
         const double scan_p0 = use_delta_ && cntd ? 1.0 * zd / cntd : p0;
         scan_simd_ = (scan_p0 >= 0.85);
         if (method_ == 1 && cnt && raw_escapes >= cnt - cnt / 2)
             method_ = 2;
+#ifdef Falcons_ENTROPY_EXPERIMENT
+        if (experiment_) {
+            const double delta_zero_fraction = cntd ? double(zd) / cntd : p0;
+            const double escape_fraction = cnt ? double(raw_escapes) / cnt : 0.0;
+            const double delta_escape_fraction = cntd ? double(delta_escapes) / cntd : escape_fraction;
+            EntropyExperiment &experiment = *experiment_;
+            if (experiment.policy) {
+                use_delta_ = delta_zero_fraction - p0 > experiment.delta_threshold;
+                const double p_zero = use_delta_ ? delta_zero_fraction : p0;
+                const double p_escape = use_delta_ ? delta_escape_fraction : escape_fraction;
+                if (!tans_eligible || p_zero >= experiment.rle_threshold) {
+                    method_ = 0;
+                } else {
+                    method_ = p_escape >= experiment.split_threshold ? 2 : 1;
+                }
+            } else if (experiment.force_method >= 0) {
+                const int requested = experiment.force_method;
+                method_ = static_cast<uint8_t>(requested == 1 && !tans_eligible ? 0 : requested);
+                use_delta_ = experiment.force_delta;
+            }
+            if (experiment.policy || experiment.force_method >= 0) {
+                scan_simd_ = (use_delta_ ? delta_zero_fraction : p0) >= 0.85;
+            }
+            experiment.count = num_bin;
+            experiment.tans_eligible = tans_eligible;
+            experiment.zero_fraction = p0;
+            experiment.delta_zero_fraction = delta_zero_fraction;
+            experiment.escape_fraction = escape_fraction;
+            experiment.delta_escape_fraction = delta_escape_fraction;
+            experiment.method_used = method_;
+            experiment.delta_used = use_delta_;
+        }
+#endif
     }
 
     size_t encode(const T *bins0, size_t N, uchar *&bytes) {

@@ -19,6 +19,9 @@
 #include "Falcons/decomposition/Decomposition.hpp"
 #include "Falcons/def.hpp"
 #include "Falcons/encoder/Encoder.hpp"
+#ifdef Falcons_ENTROPY_EXPERIMENT
+#include "Falcons/encoder/RleFseEncoder.hpp"
+#endif
 #include "Falcons/lossless/Lossless.hpp"
 #include "Falcons/utils/Config.hpp"
 #include "Falcons/utils/BufferBounds.hpp"
@@ -80,6 +83,11 @@ class FalconsGenericCompressor : public concepts::CompressorInterface<T> {
         {
             decomposition.save(buffer_pos);
             write<uint64_t>(quant_inds_size, buffer_pos);
+#ifdef Falcons_ENTROPY_EXPERIMENT
+            if constexpr (std::is_same_v<Encoder, RleFseEncoder<int16_t>>) {
+                encoder.enable_entropy_experiment();
+            }
+#endif
             encoder.preprocess_encode(quant_inds, quant_inds_size, decomposition.get_out_range().second);
             encoder.save(buffer_pos);
             encoder.encode(quant_inds, quant_inds_size, buffer_pos);
