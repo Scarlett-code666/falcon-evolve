@@ -60,3 +60,40 @@ To rerun a single plan, specify `--candidate THREADS ENCODE DECODE`. Use
 `--split holdout --mode tuned --repeats 5` to time the normal auto-tuned
 interpolation API on disjoint fields. An output JSON path is optional for
 single-plan runs. Existing iteration records are skipped only if committed.
+
+## Results
+
+All 100 schedules passed the stream, reconstruction and pointwise error checks on
+all 15 development cases. Ranking by the lowest geometric mean of paired
+round-trip time ratios selected iteration 090. It uses four threads, a shared
+encoding team, a serial output copy and the default decoder (plan 4 5 0).
+Development used fixed interpolation and two timed pairs per case.
+
+The selected plan was then tested using automatic interpolation tuning at the
+same four-thread count against the default schedule. Each holdout size used
+five fields, three tolerances and seven paired measurements per case on Apple
+Silicon. The larger slabs contain 23–33 MiB from the same five held-out fields.
+
+| Corpus | Encode time ratio | Decode time ratio | Round-trip time ratio | Cases with shorter round-trip time |
+| --- | ---: | ---: | ---: | ---: |
+| Development | 0.9639 | 0.9579 | 0.9581 | |
+| Held-out subvolumes | 0.9675 | 1.0036 | 0.9939 | 7/15 |
+| Larger held-out slabs | 0.9980 | 0.9956 | 1.0095 | 5/15 |
+
+All 30 validation cases produced the same compressed bytes and reconstruction
+as the paired baseline and met the requested error bound. Round-trip times
+include both API calls. The round-trip column is aggregated from paired totals
+independently of the two phase columns. The development time reduction shrank
+to 0.61% on the small holdout and reversed to a 0.95% time increase on larger
+slabs. The candidate is available through the evaluator flag.
+
+Reproduce both holdout runs using the [shared input recipe](../sdrbench/README.md)
+and replace DATA with the directory containing the generated manifests.
+
+```sh
+for corpus in manifest large; do
+  python3 evaluations/openmp/search.py build/omp-eval/evaluate_openmp "DATA/$corpus.tsv" \
+    --split holdout --mode tuned --repeats 7 --candidate 4 5 0 \
+    --output "build/omp-eval/$corpus.json"
+done
+```
