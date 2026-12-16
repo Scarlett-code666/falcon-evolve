@@ -59,3 +59,32 @@ python3 evaluations/axis_order/search.py collect build/axis/axis_order \
   /path/to/manifest.tsv dev evaluations/axis_order/dev.csv --repeats 3
 python3 evaluations/axis_order/search.py search evaluations/axis_order/dev.csv
 ```
+
+## Frozen policy and direct measurements
+
+Iteration 001 selected one additional candidate using the mean absolute normalized residual.
+It accepted that candidate whenever its sample compression ratio exceeded the best stock ratio.
+The 100 policies produced 22 different vectors of choices on the 15 development cases.
+
+C++ callers can enable the frozen policy by setting `config.explore3DAxisOrder = true` on
+the automatic serial 3D compression path. The selected order and interpolation type are
+handled by the existing stream format. To reproduce the fresh public-API comparison, run:
+
+```sh
+python3 evaluations/axis_order/search.py paired build/axis/axis_order \
+  /path/to/manifest.tsv build/axis/paired.csv --repeats 9
+```
+
+Each case had a warm-up and nine paired repetitions with alternating order. The table sums
+case medians. Encoding includes the residual calculation and the additional sample trial.
+All 30 field/tolerance cases reproduced replayed byte counts, maximum error and RMSE in both
+modes, and respected the pointwise error bound. Raw repetitions are in `paired.csv`.
+
+| Split | Stock bytes | Policy bytes | Stock encode ms | Policy encode ms | Stock decode ms | Policy decode ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Development | 1,122,433 | 1,117,138 | 32.94 | 37.74 | 22.79 | 23.56 |
+| Holdout | 954,030 | 951,832 | 32.61 | 35.46 | 22.76 | 23.40 |
+
+The policy switched the order on five development cases and three holdout cases. One
+development stream grew 8.38%. The held-out streams together shrank 0.23% while encoding
+time rose 8.75% and decoding time rose 2.80% in this run. The tested configuration is opt-in.

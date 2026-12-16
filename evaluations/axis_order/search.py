@@ -256,6 +256,39 @@ def validate(args):
     }
     args.output.write_text(json.dumps(validation, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
+def paired(args):
+    """Check stock and opt-in public API calls against the frozen selection."""
+    policy = json.loads((DIRECTORY / "winner.json").read_text())["policy"]
+    columns = ("split", "dataset", "field", "bound", "pass", "policy", "bytes",
+               "max_error", "rmse", "encode_ms", "decode_ms")
+    with args.output.open("w", newline="") as out:
+        writer = csv.writer(out, lineterminator="\n")
+        writer.writerow(columns)
+        for split in ("dev", "holdout"):
+            measured = load_measurements(DIRECTORY / f"{split}.csv")
+            for row, bound in itertools.product(fields(args.manifest, split), BOUNDS):
+                shape = [row[f"d{i}"] for i in range(3)]
+                cases = measured[(row["dataset"], row["field"], "x".join(shape), bound)]
+                chosen, _ = decision(cases, policy)
+                command = [str(args.executable.resolve()), row["dtype"], row["path"],
+                           *shape, str(bound), str(args.repeats), "paired"]
+                result = subprocess.run(command, text=True, capture_output=True, check=True)
+                seen = set()
+                for line in csv.reader(result.stdout.splitlines()):
+                    if line[:1] != ["PAIR"]:
+                        continue
+                    _, rep, option, size, err, rmse, encode, decode = line
+                    seen.add((int(rep), int(option)))
+                    ref = cases[chosen if int(option) else -1]
+                    if (int(size), float(err), float(rmse)) != (
+                            ref["bytes"], ref["max_error"], ref["rmse"]):
+                        raise ValueError(f"direct result disagrees with replay for {row['field']} at {bound}")
+                    writer.writerow((split, row["dataset"], row["field"], bound, rep,
+                                     option, size, err, rmse, encode, decode))
+                if seen != set(itertools.product(range(args.repeats), range(2))):
+                    raise ValueError("missing paired measurement")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -280,6 +313,12 @@ def main():
     verify.add_argument("output", type=pathlib.Path)
     verify.add_argument("--repeats", type=int, default=3)
     verify.set_defaults(run=validate)
+    pair = commands.add_parser("paired")
+    pair.add_argument("executable", type=pathlib.Path)
+    pair.add_argument("manifest", type=pathlib.Path)
+    pair.add_argument("output", type=pathlib.Path)
+    pair.add_argument("--repeats", type=int, default=9)
+    pair.set_defaults(run=paired)
     args = parser.parse_args()
     args.run(args)
 

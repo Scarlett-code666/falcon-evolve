@@ -15,6 +15,8 @@
 #include "Falcons/compressor/FalconsGenericCompressor_Omp.hpp"
 #endif
 
+#include <array>
+#include <cmath>
 #include <cstdlib>
 #include <limits>
 #include <memory>
@@ -276,6 +278,46 @@ void interp_compress_test_batch(
     }
 }
 
+// Frozen three-dimensional axis policy from evaluations/axis_order/winner.json.
+template <class T>
+int lowest_residual_extra_axis(const std::vector<std::vector<T>> &samples, size_t side, double bound) {
+    const std::array<size_t, 3> strides{side * side, side, 1};
+    double cost[2][3]{};
+    size_t counts[3]{};
+    for (const auto &block : samples) {
+        for (size_t i = 0; i < block.size(); ++i) {
+            for (size_t axis = 0; axis < 3; ++axis) {
+                const size_t stride = strides[axis];
+                const size_t position = i / stride % side;
+                if (position % 2 == 0 || position < 3 || position + 3 >= side) continue;
+                const double near = double(block[i - stride]) + double(block[i + stride]);
+                const double far = double(block[i - 3 * stride]) + double(block[i + 3 * stride]);
+                cost[0][axis] += std::abs(double(block[i]) - near / 2.0) / bound;
+                cost[1][axis] += std::abs(double(block[i]) - (9.0 * near - far) / 16.0) / bound;
+                ++counts[axis];
+            }
+        }
+    }
+    for (auto &algo : cost) {
+        for (int axis = 0; axis < 3; ++axis) algo[axis] /= std::max<size_t>(1, counts[axis]);
+    }
+    constexpr int interior_orders[4][3] = {{0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}};
+    int best = 1;
+    double best_cost = std::numeric_limits<double>::infinity();
+    for (int algo = 0; algo < 2; ++algo) {
+        for (int order = 0; order < 4; ++order) {
+            const auto &axes = interior_orders[order];
+            const double score = (cost[algo][axes[0]] + 2 * cost[algo][axes[1]] +
+                                  4 * cost[algo][axes[2]]) / 7.0;
+            if (score < best_cost) {
+                best_cost = score;
+                best = 6 * algo + order + 1;
+            }
+        }
+    }
+    return best;
+}
+
 template <class T, uint N>
 double lorenzo_compress_test(
     const std::vector<std::vector<T>> &sampled_blocks, const Config &conf, uchar *cmpData,
@@ -445,6 +487,19 @@ size_t Falcons_compress_Interp_lorenzo(Config &conf, T *data, uchar *cmpData, si
                 // The sample score already includes both unpredictable values and quantization
                 // indices. Use uniform level bounds for harder-to-compress samples and
                 // tighten coarse levels modestly for easier-to-compress samples.
+                if (conf.explore3DAxisOrder && !conf.openmp && conf.absErrorBound > 0) {
+                    const int id = lowest_residual_extra_axis(sampled_blocks, sampleBlockSize + 1,
+                                                              conf.absErrorBound);
+                    auto extra = tcs[0];
+                    extra.interpAlgo = id / 6;
+                    extra.interpDirection = id % 6;
+                    double ratio = 0;
+                    interp_compress_test_batch<T, N>(sampled_blocks, &extra, 1, sampleBlockSize, &ratio);
+                    if (ratio > best_interp_ratio) {
+                        conf.interpAlgo = extra.interpAlgo;
+                        conf.interpDirection = extra.interpDirection;
+                    }
+                }
                 const bool uniform_bounds = best_interp_ratio <= 8.0;
                 conf.interpAlpha = uniform_bounds ? 1.0 : 1.1;
                 conf.interpBeta = uniform_bounds ? 1.0 : 1.5;

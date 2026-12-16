@@ -166,6 +166,22 @@ void probe(char **args, int argc) {
     const int repeats = std::stoi(args[7]);
     if (repeats <= 0) throw std::invalid_argument("repetitions must be positive");
 
+    if (argc == 9 && std::string(args[8]) == "paired") {
+        std::vector<T> work;
+        std::cout << std::setprecision(17);
+        for (int pass = -1; pass < repeats; ++pass) {
+            for (int j = 0; j < 2; ++j) {
+                config.explore3DAxisOrder = ((j + pass + 2) % 2) != 0;
+                auto result = benchmark_stream(config, original, work);
+                if (pass >= 0)
+                    std::cout << "PAIR," << pass << ',' << config.explore3DAxisOrder << ','
+                              << result.bytes << ',' << result.max_error << ',' << result.rmse << ','
+                              << result.encode_ms << ',' << result.decode_ms << '\n';
+            }
+        }
+        return;
+    }
+
     size_t block_size = 0;
     const auto samples = samples_for_stock_tuner(original, config, block_size);
     const auto feature_start = Clock::now();
@@ -224,7 +240,7 @@ void probe(char **args, int argc) {
 
 int main(int argc, char **argv) {
     if (argc != 8 && argc != 9) {
-        std::cerr << "usage: axis_order dtype input z y x relative_bound repeats [candidate]\n";
+        std::cerr << "usage: axis_order dtype input z y x relative_bound repeats [candidate|paired]\n";
         return 2;
     }
     try {
