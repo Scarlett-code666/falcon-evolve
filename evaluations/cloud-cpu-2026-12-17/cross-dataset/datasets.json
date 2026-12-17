@@ -1,0 +1,77 @@
+[
+  {
+    "variant": "small",
+    "field": "pressure",
+    "var": "pressure",
+    "step": null,
+    "path": "256x384x384/pressure.d64",
+    "dtype": "<f8",
+    "shape": [
+      256,
+      384,
+      384
+    ],
+    "file_shape": [
+      256,
+      384,
+      384
+    ],
+    "component": null,
+    "transpose": null,
+    "bytes": 301989888,
+    "sha256": "48ee10b5f7925bf969906aa919b330a856262f281f813b35e41fc634ab79ac5a",
+    "name": "miranda",
+    "dataset": "miranda",
+    "url": "https://huggingface.co/datasets/sdrbench/miranda/resolve/main/256x384x384/pressure.d64"
+  },
+  {
+    "variant": "original",
+    "field": "velocity_x",
+    "var": "velocity_x",
+    "step": null,
+    "path": "512x512x512/velocity_x.f32",
+    "dtype": "<f4",
+    "shape": [
+      512,
+      512,
+      512
+    ],
+    "file_shape": [
+      512,
+      512,
+      512
+    ],
+    "component": null,
+    "transpose": null,
+    "bytes": 536870912,
+    "sha256": "8796f3bbb05f4b203799f8daba6f5c05258efb769179dcc2b231d2f058fde86b",
+    "name": "nyx",
+    "dataset": "nyx",
+    "url": "https://huggingface.co/datasets/sdrbench/nyx/resolve/main/512x512x512/velocity_x.f32"
+  },
+  {
+    "variant": "3d",
+    "field": "CLOUD",
+    "var": "CLOUD",
+    "step": null,
+    "path": "26x1800x3600/CLOUD_1_26_1800_3600.f32",
+    "dtype": "<f4",
+    "shape": [
+      26,
+      1800,
+      3600
+    ],
+    "file_shape": [
+      26,
+      1800,
+      3600
+    ],
+    "component": null,
+    "transpose": null,
+    "bytes": 673920000,
+    "sha256": "522ffacdb8c863c5ab6e8fdf29925bac04e7cae72e8545616d220ec3a5c112d6",
+    "name": "cesm",
+    "dataset": "cesm-atm",
+    "url": "https://huggingface.co/datasets/sdrbench/cesm-atm/resolve/main/26x1800x3600/CLOUD_1_26_1800_3600.f32"
+  }
+]

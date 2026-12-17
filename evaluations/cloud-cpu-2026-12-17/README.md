@@ -1,0 +1,3 @@
+# Cloud CPU validation (2026-12-17)
+Replay of the frozen serial adaptive interpolation error-budget rule at 12ff00f versus c107f204, on full Miranda pressure, Nyx x-velocity, and CESM CLOUD. All six field/version comparisons met the same pointwise error threshold. Candidate bytes changed +0.14%, +3.86%, and +1.57%; RMSE rose on all three fields. This is a negative cross-dataset result for the main branch rule, not a test of the axis-order, entropy-selector, or OpenMP experiments.
+The [raw CSVs and dataset checksums](cross-dataset/) are included; the shared reproducer is staged at `zfp-evolve / experiments/cloud-cpu-2026-12-17 / cross-dataset`. No default source changes.
