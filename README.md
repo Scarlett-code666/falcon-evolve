@@ -1,3 +1,22 @@
+# falcon-evolve
+
+在 Falcons 的三维压缩路径上，我测试了四类改动，目标是在满足逐点绝对误差上限的前提下，减少完整码流字节数或缩短编解码时间。
+
+**主要发现**　主线复用原有试压结果来分配各插值层的误差预算，无需额外试压。开发集节省约 1%，留出场 density 三档合计只省 94 B。换到三个新完整场后，码流和均方根误差（RMSE）均增加。
+
+| 改动与实验记录 | 方法 | 留出结果 |
+| --- | --- | --- |
+| [三维误差分配](evaluations/three_dimensional/README.md) · 主线 | 样本压缩比 ≤ 8 时各层使用相同容差，否则收紧粗层容差 | density 码流减少 0.019%，RMSE 增加 9.3%～20.6% |
+| [插值轴序](https://github.com/Scarlett-code666/falcon-evolve/blob/cb10fb3b9bef7dee4e9d79c12c9b9dc978809624/evaluations/axis_order/README.md) · 分支可选 | 按插值残差筛出一个额外轴序与插值方式，再做样本比较 | 码流减少 0.23%，编码耗时增加 8.75% |
+| [熵编码选择](https://github.com/Scarlett-code666/falcon-evolve/blob/f79aa55b92cf6be02cc294e4f552b18a6c8bacd1/evaluations/entropy/README.md) · 实验构建 | 按零值率和逃逸率选择差分与熵编码路径 | 重建逐字节一致，码流增加 0.43%，解码耗时减少 2.78% |
+| [OpenMP 调度](https://github.com/Scarlett-code666/falcon-evolve/blob/874b1227a942499f849e863a0884a371566d3066/evaluations/openmp/README.md) · 评估器 | 四线程共享编码团队，串行复制输出，保留原解码调度 | 小块往返耗时减少 0.61%，大块增加 0.95% |
+
+后三项各测了 100 组策略，均以 `12ff00f` 为起点，未合入主线。[云端完整场复测](https://github.com/Scarlett-code666/falcon-evolve/blob/5c1df19f8b8ea98aed6d739e44347a3e16e2603f/evaluations/cloud-cpu-2026-12-17/README.md)只比较主线误差分配与上游 `c107f204`。在值域的 0.1% 逐点上限下，Miranda 压力、Nyx x 向速度和 CESM CLOUD 码流分别增加 0.14%、3.86%、1.57%，双方都满足误差上限。
+
+**下一步**　对照样本与完整场的实际节省率，统计误选率，测试分层抽样和保守回退能否同时控制码流大小、RMSE 与试压耗时。
+
+---
+
 # Falcons: Pushing the Speed-Ratio Limits of Lossy Compression for Parallel Scientific Applications
 
 Falcons 1.1 writes data version 1.1.0 and does not check the recorded data
